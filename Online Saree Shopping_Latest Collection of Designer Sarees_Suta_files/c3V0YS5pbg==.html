@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<!-- saved from url=(0222)https://t.makehook.ws/p/e9308916-f083-4b17-aee1-28223cabc0b6/68962627-78ef-42bc-8bb1-28612b07da54/c3V0YS5pbg==?debug=0&v=n&u=aHR0cHM6Ly9zdXRhLmluL2NvbGxlY3Rpb25zL3NhcmVl&_=1762159751172-0.3724030373742234&_n_fp_c=undefined -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"></head>
+
+  <body onload="init()">
+    <canvas id="canvas"></canvas>
+    <img id="phonepixel">
+    <img id="emailpixel">
+
+    <img id="timg" src="./1x1.png" width="1" height="1">
+    <img id="ipimg">
+
+    <p id="etagg"></p>
+
+    <script>
+      console.log("XCONSOLE: Initialising");
+      var parentDebug = "0";
+
+      function generateUUID() {
+        // For RFC4122 version 4 UUID
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
+          /[xy]/g,
+          function (c) {
+            var r = (Math.random() * 16) | 0,
+              v = c == "x" ? r : (r & 0x3) | 0x8;
+            return v.toString(16);
+          }
+        );
+      }
+
+      function isLocalStorageAvailable() {
+        var test = "test";
+        try {
+          localStorage.setItem(test, test);
+          localStorage.removeItem(test);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      var LoggerDescriptor = function () {
+        this.log = function () {
+          if (
+            parentDebug == "1" ||
+            (isLocalStorageAvailable() && !!localStorage.debug)
+          ) {
+            console.log.apply(this, arguments);
+          }
+        };
+        // this.error = function () {
+        //   if (
+        //     parentDebug == "1" ||
+        //     (isLocalStorageAvailable() && !!localStorage.debug)
+        //   ) {
+        //     console.log.apply(this, arguments);
+        //   }
+        // };
+      };
+      var xConsole = new LoggerDescriptor();
+      console.log("XCONSOLE: Initialising Done");
+    </script>
+
+    <script>
+      var getCookie = function (name) {
+        var cookies = "; " + document.cookie;
+        return cookies.split(`; ${name}=`).pop().split(";").shift();
+      };
+
+      var xhrGet = function (url, successFn, errorFn, data, headers) {
+        successFn = successFn || function () {};
+        errorFn = errorFn || function () {};
+
+        var separator = "?";
+        if (url.indexOf("?") > 0) {
+          separator = "&";
+        }
+
+        fetch("https://t.makehook.ws" + url + separator + "_=" + new Date())
+          .then((response) => {
+            if (response.status != 200) {
+              errorFn(response);
+              return;
+            }
+
+            response.json().then((data) => {
+              successFn(data);
+            });
+          })
+          .then((data) => {});
+      };
+
+      var xhrPost = function (url, successFn, errorFn, data, headers) {
+        successFn = successFn || function () {};
+        errorFn = errorFn || function () {};
+
+        var separator = "?";
+        if (url.indexOf("?") > 0) {
+          separator = "&";
+        }
+
+        fetch("https://t.makehook.ws" + url + separator + "_=" + new Date(), {
+          method: "POST",
+          body: typeof data === "object" ? JSON.stringify(data) : data || {},
+        })
+          .then((response) => {
+            if ([200, 201, 202, 203, 204].indexOf(response.status) < 0) {
+              errorFn(response);
+              return;
+            }
+
+            response.json().then((data) => {
+              successFn(data);
+            });
+          })
+          .then((data) => {});
+      };
+
+      var onIFrameEvent = function (e) {
+        xConsole.log("IFrame said:", e.data);
+        var mapObj = e.data;
+        if (!!mapObj.t && mapObj.t == "mapphone") {
+          var phone = mapObj.d;
+          document.getElementById("phonepixel").src =
+            "/m.png?c=e9308916-f083-4b17-aee1-28223cabc0b6&p=" + phone;
+        }
+        if (!!mapObj.t && mapObj.t == "mapemail") {
+          var email = mapObj.d;
+          document.getElementById("emailpixel").src =
+            "/m.png?c=e9308916-f083-4b17-aee1-28223cabc0b6&e=" + email;
+        }
+      };
+
+      var onIDAquired = function (token, saveInLocal = true) {
+        xConsole.log("onIDAquired: ", token);
+        if (!token) {
+          xConsole.log("Null Token, cannot continue");
+          return;
+        }
+        xConsole.log("+F: ", token);
+        if (saveInLocal) {
+          localStorage.setItem("__ID__", token);
+        }
+
+        window.parent.postMessage({ src: "beacon", token, type: "token" }, "*");
+
+        if ("68962627-78ef-42bc-8bb1-28612b07da54" == "na") {
+          xConsole.log("Org: 68962627-78ef-42bc-8bb1-28612b07da54 is na");
+          return;
+        }
+
+        var tImg = document.getElementById("timg");
+        imgSrc =
+          "https://t.makehook.ws/t/e9308916-f083-4b17-aee1-28223cabc0b6.png?o=68962627-78ef-42bc-8bb1-28612b07da54&h=c3V0YS5pbg==&p=" +
+          token +
+          "&_" +
+          new Date();
+        xConsole.log(imgSrc);
+        tImg.src = imgSrc;
+        tImg.width = "1";
+        tImg.height = "1";
+      };
+
+      var onFirstPartyIDAquired = function (token, saveInLocal = true) {
+        xConsole.log("onIDAquired: ", token);
+        if (!token) {
+          xConsole.log("Null Token, cannot continue");
+          return;
+        }
+        xConsole.log("+F: ", token);
+        if (saveInLocal) {
+          localStorage.setItem("__FPID__", token);
+        }
+
+        window.parent.postMessage(
+          { src: "nitro", token, type: "set_n_fp_c" }, // setting nitro first party cookie
+          "*"
+        );
+
+        if ("68962627-78ef-42bc-8bb1-28612b07da54" == "na") {
+          xConsole.log("Org: 68962627-78ef-42bc-8bb1-28612b07da54 is na");
+          return;
+        }
+
+        var tImg = document.getElementById("timg");
+        imgSrc =
+          "https://t.makehook.ws/t/e9308916-f083-4b17-aee1-28223cabc0b6.png?o=68962627-78ef-42bc-8bb1-28612b07da54&h=c3V0YS5pbg==&p=" +
+          token +
+          "&_" +
+          new Date();
+        xConsole.log(imgSrc);
+        tImg.src = imgSrc;
+        tImg.width = "1";
+        tImg.height = "1";
+      };
+
+      var fingerprintAquired = function (claimFingerprintId) {
+        xConsole.log("+F:" + claimFingerprintId);
+        var nrf = document.getElementById("roaming-fingerprint");
+        if (!!nrf) {
+          nrf.innerHTML = claimFingerprintId;
+        }
+        var previousRoamingId = localStorage.getItem("__ID__");
+        xConsole.log("Previous Roaming ID: " + previousRoamingId);
+        xhrPost(
+          "/v1/map-id/" + claimFingerprintId + "/" + previousRoamingId,
+          function (data) {
+            xConsole.log("SST: ", data);
+            if (data.id == -1) {
+              xConsole.log("Cannot aquire ID");
+              /* FIXME Continue routine without FP */
+            } else {
+              if (data.type == "PERSISTENT") {
+                localStorage.setItem("__ID__", data.id);
+                onIDAquired(data.id, false);
+              }
+            }
+          },
+          function () {
+            xConsole.error("Error Mapping N-iD");
+          }
+        );
+      };
+
+      var firstPartyCookieAcquired = function (claimFingerprintId) {
+        xConsole.log("+F:" + claimFingerprintId);
+        var nrf = document.getElementById("roaming-fingerprint");
+        if (!!nrf) {
+          nrf.innerHTML = claimFingerprintId;
+        }
+        var previousRoamingId = localStorage.getItem("__FPID__");
+        xConsole.log("Previous Roaming ID: " + previousRoamingId);
+        xhrPost(
+          "/v1/map-id/" + claimFingerprintId + "/" + previousRoamingId,
+          function (data) {
+            xConsole.log("SST: ", data);
+            if (data.id == -1) {
+              xConsole.log("Cannot aquire ID");
+              /* FIXME Continue routine without FP */
+            } else {
+              if (data.type == "PERSISTENT") {
+                localStorage.setItem("__FPID__", data.id);
+                onFirstPartyIDAquired(data.id, false);
+              }
+            }
+          },
+          function () {
+            console.error("Error Mapping N-iD");
+          }
+        );
+      };
+
+      function getQueryParam(param) {
+        return window.location.search
+          .replace("?", "&")
+          .split(`&${param}=`)
+          .pop()
+          .split("&")
+          .shift();
+      }
+
+      var fallbackToIncognitoMode = function () {
+        /* This function will call if setCookie fails, 
+            it will use local storage to keep a temporary roaming ID */
+        xConsole.log("Fallback to Incognito Mode");
+        var roamingId = localStorage.getItem("__BISCUIT__");
+        xConsole.log("Roaming ID: " + roamingId);
+        if (!roamingId) {
+          roamingId = generateUUID();
+          localStorage.setItem("__BISCUIT__", roamingId);
+          xConsole.log("Roaming ID via generated: " + roamingId);
+          onIDAquired(roamingId, false);
+          return;
+        } else {
+          xConsole.log("Roaming ID via session: " + roamingId);
+          onIDAquired(roamingId, false);
+        }
+      };
+
+      var initThirdPartyCookieMethod = function () {
+        xConsole.log("Initate Third Party via Cookie Method");
+
+        var onIDAquiredIsCalled = false;
+
+        // Check if ID is already available in localStorage
+        var existingId = localStorage.getItem("__ID__");
+        if (existingId) {
+          xConsole.log("Existing ID found in localStorage: " + existingId);
+          onIDAquiredIsCalled = true;
+          onIDAquired(existingId, false);
+          return;
+        }
+
+        // Use POST request instead of image loading
+        fetch("/drop", {
+          method: "POST",
+          credentials: "include", // Include cookies in the request
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            timestamp: new Date().getTime(),
+            random: Math.random(),
+          }),
+        })
+          .then((response) => {
+            if (response.ok) {
+              xConsole.log("Cookie drop successful");
+
+              // Check for the biscuit cookie after a short delay
+              setTimeout(function () {
+                var biscuit = getCookie("biscuit-id");
+                xConsole.log("C", biscuit, "Cookies", document.cookie);
+
+                if (!biscuit) {
+                  xConsole.log("Biscuit is NULL, should not have happened!");
+                  fallbackToIncognitoMode();
+                  return;
+                }
+
+                if (onIDAquiredIsCalled === false) {
+                  onIDAquiredIsCalled = true;
+                  onIDAquired(biscuit);
+                } else {
+                  xConsole.log("onIDAquired is already called.");
+                }
+              }, 100); // Small delay to ensure cookie is set
+            } else {
+              xConsole.log(
+                "Cookie drop failed, falling back to incognito mode"
+              );
+              fallbackToIncognitoMode();
+            }
+          })
+          .catch((error) => {
+            xConsole.log("Error during cookie drop:", error);
+            fallbackToIncognitoMode();
+          });
+
+        // Fallback timeout in case the main flow doesn't work
+        setTimeout(function () {
+          if (onIDAquiredIsCalled) {
+            return;
+          }
+          xConsole.log("Rechecking biscuit after timeout.");
+          var biscuit = getCookie("biscuit-id");
+          if (!biscuit) {
+            xConsole.log(
+              "Biscuit is still NULL after timeout, falling back to incognito mode!"
+            );
+            fallbackToIncognitoMode();
+            return;
+          }
+          onIDAquired(biscuit);
+        }, 7000);
+      };
+
+      var initFingerprintCookieMethod = function () {
+        // return false; // not using fingerprinting for now, till we get some substantial solution.
+        xConsole.log("Initate Fingerprint via Fingerprint Method");
+        var environ = getQueryParam("_e");
+        var fpHost = "/static/js/fp.js";
+        const fpPromise = import(fpHost).then((FingerprintJS) =>
+          FingerprintJS.load()
+        );
+
+        fpPromise
+          .then((fp) => fp.get())
+          .then((result) => {
+            // This is the visitor identifier:
+            const visitorId = result.visitorId;
+            fingerprintAquired(visitorId);
+          });
+      };
+
+      var initFirstPartyCookieMethod = function () {
+        // return false // not using fingerprinting for now, till we get some substantial solution.
+        xConsole.log("Initate Fingerprint via Fingerprint Method");
+        var visitorId = getQueryParam("_n_fp_c");
+
+        if (
+          visitorId == null ||
+          visitorId == "null" ||
+          visitorId == "" ||
+          visitorId == "undefined"
+        ) {
+          visitorId = null;
+        }
+        if (!visitorId) {
+          visitorId = generateUUID();
+        }
+        firstPartyCookieAcquired(visitorId);
+      };
+
+      var init = function () {
+        console.log("INITIALISATION BEGINS");
+        if (!isLocalStorageAvailable()) {
+          // Maybe Incognito
+          return false;
+        }
+
+        window.addEventListener("message", onIFrameEvent, false);
+
+        xConsole.log("Configuring (hasChrome: true)");
+        // FIXME chrome check.
+
+        var isChrome = window.chrome;
+
+        if (isChrome) {
+          initThirdPartyCookieMethod();
+        } else {
+          initFingerprintCookieMethod();
+          //   initFirstPartyCookieMethod();
+        }
+        return;
+      };
+    </script>
+  
+
+</body></html>
